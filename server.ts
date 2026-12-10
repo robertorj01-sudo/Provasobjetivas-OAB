@@ -8,12 +8,23 @@ import { FGV_EXAMS_CATALOG } from './src/data/fgvExamsCatalog.ts';
 import { OAB_OFFICIAL_DISTRIBUTION } from './src/data/oabOfficialDistributions.ts';
 import { SimuladoResult, DisciplineScore, DisciplineType, OptionLetter } from './src/types/oab.ts';
 import { questionToRawJson } from './src/utils/questionSchemaConverter.ts';
+import { DISCURSIVE_BANK, getDiscursiveBundlesByDiscipline } from './src/data/discursiveBank.ts';
+import {
+  gradeDiscursiveAttemptWithGemini,
+  parseDiscursiveDocumentWithGemini,
+} from './src/server/discursiveAiService.ts';
+import {
+  DiscursiveDiscipline,
+  DiscursiveExamBundle,
+  DISCURSIVE_DISCIPLINES,
+  StudentDiscursiveAnswer,
+} from './src/types/discursive.ts';
 
 async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  app.use(express.json());
+  app.use(express.json({ limit: '15mb' }));
 
   // API Endpoints
   app.get('/api/health', (req: Request, res: Response) => {
@@ -205,6 +216,133 @@ async function startServer() {
         tables: ['disciplinas', 'provas_fgv', 'questoes', 'alternativas', 'simulados_usuarios', 'respostas_usuario'],
       },
     });
+  });
+
+  // =========================================================================
+  // 2ª FASE OAB — DISCURSIVE EXAMS, AI CORRECTION & DOCUMENT IMPORT ROUTES
+  // =========================================================================
+  app.get('/api/discursive/bank', (req: Request, res: Response) => {
+    const disciplineParam = req.query.discipline as string | undefined;
+    if (disciplineParam && DISCURSIVE_DISCIPLINES.includes(disciplineParam as DiscursiveDiscipline)) {
+      return res.json({
+        success: true,
+        exams: getDiscursiveBundlesByDiscipline(disciplineParam as DiscursiveDiscipline),
+      });
+    }
+    return res.json({
+      success: true,
+      exams: DISCURSIVE_BANK,
+    });
+  });
+
+  app.post('/api/discursive/correct', async (req: Request, res: Response) => {
+    try {
+      const {
+        attemptId,
+        userId,
+        bundle,
+        identifiedPieceName,
+        includePiece,
+        selectedQuestionNumbers,
+        answers,
+      } = req.body as {
+        attemptId?: string;
+        userId?: string;
+        bundle?: DiscursiveExamBundle;
+        identifiedPieceName?: string;
+        includePiece?: boolean;
+        selectedQuestionNumbers?: number[];
+        answers?: StudentDiscursiveAnswer[];
+      };
+
+      if (!attemptId || typeof attemptId !== 'string' || !bundle?.exam?.id || !bundle?.piece?.id) {
+        return res.status(400).json({
+          success: false,
+          error: 'Dados inválidos da tentativa ou da prova para correção.',
+        });
+      }
+
+      const correction = await gradeDiscursiveAttemptWithGemini({
+        attemptId,
+        userId: userId || 'guest',
+        bundle,
+        identifiedPieceName: identifiedPieceName || '',
+        includePiece: Boolean(includePiece),
+        selectedQuestionNumbers: Array.isArray(selectedQuestionNumbers) ? selectedQuestionNumbers : [],
+        answers: Array.isArray(answers) ? answers : [],
+      });
+
+      return res.json({
+        success: true,
+        correction,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Erro interno ao corrigir prova discursiva.';
+      const status = message.includes('GEMINI_API_KEY') ? 503 : 500;
+      console.error('Erro em /api/discursive/correct:', error);
+      return res.status(status).json({
+        success: false,
+        error: message,
+      });
+    }
+  });
+
+  app.post('/api/discursive/import-document', async (req: Request, res: Response) => {
+    try {
+      const { fileName, mimeType, base64Data, textContent, disciplineHint, originType } = req.body as {
+        fileName?: string;
+        mimeType?: string;
+        base64Data?: string;
+        textContent?: string;
+        disciplineHint?: DiscursiveDiscipline;
+        originType?: 'fgv_oficial' | 'simulado_inedito';
+      };
+
+      if (!fileName || (!base64Data && !textContent)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Envie um arquivo PDF, TXT, MD ou JSON válido para importação.',
+        });
+      }
+
+      // Fast path for structured JSON bundle uploads
+      if (mimeType === 'application/json' || fileName.toLowerCase().endsWith('.json')) {
+        try {
+          const decoded = textContent || Buffer.from(base64Data || '', 'base64').toString('utf8');
+          const parsedJson = JSON.parse(decoded) as Partial<DiscursiveExamBundle>;
+          if (parsedJson.exam && parsedJson.piece && Array.isArray(parsedJson.questions)) {
+            return res.json({
+              success: true,
+              bundle: parsedJson,
+            });
+          }
+        } catch {
+          // Fall back to Gemini parser if JSON isn't already in DiscursiveExamBundle format
+        }
+      }
+
+      const bundle = await parseDiscursiveDocumentWithGemini({
+        fileName,
+        mimeType: mimeType || 'text/plain',
+        base64Data,
+        textContent,
+        disciplineHint,
+        originType: originType || 'fgv_oficial',
+      });
+
+      return res.json({
+        success: true,
+        bundle,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Erro ao processar documento da 2ª Fase.';
+      const status = message.includes('GEMINI_API_KEY') ? 503 : 500;
+      console.error('Erro em /api/discursive/import-document:', error);
+      return res.status(status).json({
+        success: false,
+        error: message,
+      });
+    }
   });
 
   // Vite middleware for development vs. static dist for production

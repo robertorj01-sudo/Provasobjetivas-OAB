@@ -21,6 +21,26 @@ import { EXAM_29_FULL_QUESTIONS } from './exam29/exam29_full';
 import { EXAM_28_FULL_QUESTIONS } from './exam28/exam28_full';
 import { EXAM_27_FULL_QUESTIONS } from './exam27/exam27_full';
 import { EXAM_26_FULL_QUESTIONS } from './exam26/exam26_full';
+import { EXAM_25_FULL_QUESTIONS } from './exam25/exam25_full';
+import { EXAM_24_FULL_QUESTIONS } from './exam24/exam24_full';
+import { EXAM_23_FULL_QUESTIONS } from './exam23/exam23_full';
+import { EXAM_22_FULL_QUESTIONS } from './exam22/exam22_full';
+import { EXAM_21_FULL_QUESTIONS } from './exam21/exam21_full';
+import { EXAM_20_FULL_QUESTIONS } from './exam20/exam20_full';
+import { EXAM_19_FULL_QUESTIONS } from './exam19/exam19_full';
+import { EXAM_18_FULL_QUESTIONS } from './exam18/exam18_full';
+import { EXAM_17_FULL_QUESTIONS } from './exam17/exam17_full';
+import { EXAM_16_FULL_QUESTIONS } from './exam16/exam16_full';
+import { EXAM_15_FULL_QUESTIONS } from './exam15/exam15_full';
+import { EXAM_14_FULL_QUESTIONS } from './exam14/exam14_full';
+import { EXAM_13_FULL_QUESTIONS } from './exam13/exam13_full';
+import { EXAM_12_FULL_QUESTIONS } from './exam12/exam12_full';
+import { EXAM_11_FULL_QUESTIONS } from './exam11/exam11_full';
+import { EXAM_10_FULL_QUESTIONS } from './exam10/exam10_full';
+import { EXAM_9_FULL_QUESTIONS } from './exam9/exam9_full';
+import { EXAM_8_FULL_QUESTIONS } from './exam8/exam8_full';
+import { EXAM_7_FULL_QUESTIONS } from './exam7/exam7_full';
+import { EXAM_6_FULL_QUESTIONS } from './exam6/exam6_full';
 import { EXAM_5_FULL_QUESTIONS } from './exam5/exam5_full';
 import { EXAM_2011_1_FULL_QUESTIONS } from './exam2011_1/exam2011_1_full';
 import { EXAM_2010_3_FULL_QUESTIONS } from './exam2010_3/exam2010_3_full';
@@ -236,6 +256,186 @@ export const AVAILABLE_EXAMS: AvailableExamInfo[] = [
     isNew: true,
   },
   {
+    id: 'oab-25',
+    name: '25º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 25,
+    year: 2018,
+    totalQuestions: 80,
+    description: 'Caderno oficial do 25º Exame da FGV (08/04/2018) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (sem anulações), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-24',
+    name: '24º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 24,
+    year: 2017,
+    totalQuestions: 80,
+    description: 'Caderno oficial do 24º Exame da FGV (19/11/2017) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (incluindo questão anulada 71), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-23',
+    name: '23º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 23,
+    year: 2017,
+    totalQuestions: 80,
+    description: 'Caderno oficial do 23º Exame da FGV (23/07/2017) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (sem anulações), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-22',
+    name: '22º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 22,
+    year: 2017,
+    totalQuestions: 80,
+    description: 'Caderno oficial do 22º Exame da FGV (02/04/2017) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (sem anulações), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-21',
+    name: '21º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 21,
+    year: 2016,
+    totalQuestions: 80,
+    description: 'Caderno oficial do 21º Exame da FGV (27/11/2016) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (incluindo questões anuladas 7 e 67), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-20',
+    name: '20º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 20,
+    year: 2016,
+    totalQuestions: 80,
+    description: 'Caderno oficial do XX Exame da FGV (24/07/2016) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (sem anulações na prova nacional), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-19',
+    name: '19º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 19,
+    year: 2016,
+    totalQuestions: 80,
+    description: 'Caderno oficial do XIX Exame da FGV (03/04/2016) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (sem anulações, contemplando as retificações das questões 71 e 73), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-18',
+    name: '18º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 18,
+    year: 2015,
+    totalQuestions: 80,
+    description: 'Caderno oficial do XVIII Exame da FGV (29/11/2015) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (sem anulações ou retificações), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-17',
+    name: '17º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 17,
+    year: 2015,
+    totalQuestions: 80,
+    description: 'Caderno oficial do XVII Exame da FGV (19/07/2015) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (incluindo questões anuladas 20 e 76), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-16',
+    name: '16º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 16,
+    year: 2015,
+    totalQuestions: 80,
+    description: 'Caderno oficial do XVI Exame da FGV (15/03/2015) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (sem anulações, contemplando a retificação da questão 29 de C para B), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-15',
+    name: '15º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 15,
+    year: 2014,
+    totalQuestions: 80,
+    description: 'Caderno oficial do XV Exame da FGV (16/11/2014 - 2014.3) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial de 16/12/2014 (incluindo questões anuladas 33 e 78), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-14',
+    name: '14º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 14,
+    year: 2014,
+    totalQuestions: 80,
+    description: 'Caderno oficial do XIV Exame da FGV (03/08/2014 - 2014.2) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial de 29/08/2014 (sem anulações ou retificações), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-13',
+    name: '13º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 13,
+    year: 2014,
+    totalQuestions: 80,
+    description: 'Caderno oficial do XIII Exame da FGV (13/04/2014 - 2014.1) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial de 14/05/2014 (sem anulações ou retificações), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-12',
+    name: '12º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 12,
+    year: 2013,
+    totalQuestions: 80,
+    description: 'Caderno oficial do XII Exame da FGV (15/12/2013 - 2013.3) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial de 17/01/2014 (sem anulações ou retificações), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-11',
+    name: '11º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 11,
+    year: 2013,
+    totalQuestions: 80,
+    description: 'Caderno oficial do XI Exame da FGV (18/08/2013 - 2013.2) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial de 17/09/2013 (incluindo questão anulada 31), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-10',
+    name: '10º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 10,
+    year: 2013,
+    totalQuestions: 80,
+    description: 'Caderno oficial do X Exame da FGV (28/04/2013 - 2013.1) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (sem anulações ou retificações na 1ª fase), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-09',
+    name: '9º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 9,
+    year: 2012,
+    totalQuestions: 80,
+    description: 'Caderno oficial do IX Exame da FGV (16/12/2012 - 2012.3) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial de 15/01/2013 (incluindo questões anuladas 3, 26 e 27), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-08',
+    name: '8º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 8,
+    year: 2012,
+    totalQuestions: 80,
+    description: 'Caderno oficial do VIII Exame da FGV (09/09/2012 - 2012.2) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial de 04/10/2012 (sem anulações), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-07',
+    name: '7º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 7,
+    year: 2012,
+    totalQuestions: 80,
+    description: 'Caderno oficial do VII Exame da FGV (27/05/2012 - 2012.1) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial de 19/06/2012 (incluindo questões anuladas 27, 29, 53 e 65), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
+    id: 'oab-06',
+    name: '6º Exame de Ordem Unificado (Tipo 1 - Branca)',
+    edition: 6,
+    year: 2012,
+    totalQuestions: 80,
+    description: 'Caderno oficial do VI Exame da FGV (05/02/2012 - 2011.3) Tipo 1 Branca com todas as 80 questões completas, gabarito definitivo oficial (incluindo questões anuladas 35 e 51), base legal e comentários pedagógicos.',
+    isNew: true,
+  },
+  {
     id: 'oab-05',
     name: 'V Exame de Ordem Unificado (2011.2 - Tipo 1 Branca)',
     edition: 5,
@@ -346,6 +546,66 @@ export const getExamQuestions = (examId: string): Question[] => {
   if (examId === 'oab-26' || examId.includes('26')) {
     return EXAM_26_FULL_QUESTIONS;
   }
+  if (examId === 'oab-25' || examId.includes('25')) {
+    return EXAM_25_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-24' || examId.includes('24')) {
+    return EXAM_24_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-23' || examId.includes('23')) {
+    return EXAM_23_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-22' || examId.includes('22')) {
+    return EXAM_22_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-21' || examId.includes('21º') || /\b21\b/.test(examId)) {
+    return EXAM_21_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-20' || examId.includes('20º') || examId.includes('XX Exame')) {
+    return EXAM_20_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-19' || examId.includes('19º') || examId.includes('XIX Exame')) {
+    return EXAM_19_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-18' || examId.includes('18º') || examId.includes('XVIII Exame')) {
+    return EXAM_18_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-17' || examId.includes('17º') || examId.includes('XVII Exame')) {
+    return EXAM_17_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-16' || examId.includes('16º') || examId.includes('XVI Exame')) {
+    return EXAM_16_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-15' || examId.includes('15º') || examId.includes('XV Exame')) {
+    return EXAM_15_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-14' || examId.includes('14º') || examId.includes('XIV Exame')) {
+    return EXAM_14_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-13' || examId.includes('13º') || examId.includes('XIII Exame')) {
+    return EXAM_13_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-12' || examId.includes('12º') || examId.includes('XII Exame')) {
+    return EXAM_12_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-11' || examId.includes('11º') || examId.includes('XI Exame')) {
+    return EXAM_11_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-10' || examId === 'oab-20-10' || examId.includes('10º') || /\bX Exame\b/.test(examId)) {
+    return EXAM_10_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-09' || examId === 'oab-9' || /(?:^|\s)9º/.test(examId) || /(?:^|\s)IX Exame\b/.test(examId)) {
+    return EXAM_9_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-08' || examId === 'oab-8' || /(?:^|\s)8º/.test(examId) || /(?:^|\s)VIII Exame\b/.test(examId)) {
+    return EXAM_8_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-07' || examId === 'oab-7' || /(?:^|\s)7º/.test(examId) || /(?:^|\s)VII Exame\b/.test(examId)) {
+    return EXAM_7_FULL_QUESTIONS;
+  }
+  if (examId === 'oab-06' || examId === 'oab-6' || /(?:^|\s)6º/.test(examId) || /(?:^|\s)VI Exame\b/.test(examId)) {
+    return EXAM_6_FULL_QUESTIONS;
+  }
   if (examId === 'oab-05' || examId.includes('2011.2') || examId.includes('2011_2')) {
     return EXAM_5_FULL_QUESTIONS;
   }
@@ -387,6 +647,26 @@ export const getAllQuestions = (): Question[] => {
     ...EXAM_28_FULL_QUESTIONS,
     ...EXAM_27_FULL_QUESTIONS,
     ...EXAM_26_FULL_QUESTIONS,
+    ...EXAM_25_FULL_QUESTIONS,
+    ...EXAM_24_FULL_QUESTIONS,
+    ...EXAM_23_FULL_QUESTIONS,
+    ...EXAM_22_FULL_QUESTIONS,
+    ...EXAM_21_FULL_QUESTIONS,
+    ...EXAM_20_FULL_QUESTIONS,
+    ...EXAM_19_FULL_QUESTIONS,
+    ...EXAM_18_FULL_QUESTIONS,
+    ...EXAM_17_FULL_QUESTIONS,
+    ...EXAM_16_FULL_QUESTIONS,
+    ...EXAM_15_FULL_QUESTIONS,
+    ...EXAM_14_FULL_QUESTIONS,
+    ...EXAM_13_FULL_QUESTIONS,
+    ...EXAM_12_FULL_QUESTIONS,
+    ...EXAM_11_FULL_QUESTIONS,
+    ...EXAM_10_FULL_QUESTIONS,
+    ...EXAM_9_FULL_QUESTIONS,
+    ...EXAM_8_FULL_QUESTIONS,
+    ...EXAM_7_FULL_QUESTIONS,
+    ...EXAM_6_FULL_QUESTIONS,
     ...EXAM_5_FULL_QUESTIONS,
     ...EXAM_2011_1_FULL_QUESTIONS,
     ...EXAM_2010_3_FULL_QUESTIONS,
@@ -428,6 +708,26 @@ export const findQuestionByIdAnyExam = (id: number): Question | undefined => {
     EXAM_28_FULL_QUESTIONS.find((q) => q.id === id) ||
     EXAM_27_FULL_QUESTIONS.find((q) => q.id === id) ||
     EXAM_26_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_25_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_24_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_23_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_22_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_21_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_20_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_19_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_18_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_17_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_16_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_15_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_14_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_13_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_12_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_11_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_10_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_9_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_8_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_7_FULL_QUESTIONS.find((q) => q.id === id) ||
+    EXAM_6_FULL_QUESTIONS.find((q) => q.id === id) ||
     EXAM_5_FULL_QUESTIONS.find((q) => q.id === id) ||
     EXAM_2011_1_FULL_QUESTIONS.find((q) => q.id === id) ||
     EXAM_2010_3_FULL_QUESTIONS.find((q) => q.id === id) ||

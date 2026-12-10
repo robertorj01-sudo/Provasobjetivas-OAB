@@ -31,6 +31,12 @@ export const BLUEPRINT_LIMITS = {
   questionReplyMax: 2000,
   notificationTextMax: 300,
   examAnswersMax: 120,
+  discursiveTitleMax: 200,
+  discursiveStatementMax: 25000,
+  discursiveAnswerMax: 40000,
+  discursiveModelAnswerMax: 30000,
+  discursiveNotesMax: 4000,
+  discursiveSummaryMax: 6000,
 } as const;
 
 export function truncateText(value: string | undefined | null, maxLen: number): string {

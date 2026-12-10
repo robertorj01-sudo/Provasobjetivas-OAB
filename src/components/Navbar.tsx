@@ -21,6 +21,8 @@ import {
   LogIn,
   LogOut,
   ShieldCheck,
+  PenTool,
+  Flame,
 } from 'lucide-react';
 import { SimuladoMode } from '../types/oab';
 import { JurisTantumLogo } from './JurisTantumLogo';
@@ -30,7 +32,9 @@ import { formatRelativeDate } from '../utils/legalTextFormatter';
 
 export type MainTabId =
   | 'simulado'
+  | 'discursivas'
   | 'treino'
+  | 'estudos'
   | 'historico'
   | 'erros'
   | 'comunidade'
@@ -473,6 +477,27 @@ export function Navbar({
             </button>
 
             <button
+              onClick={() => setActiveTab('discursivas')}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                activeTab === 'discursivas'
+                  ? 'bg-amber-600 text-white font-semibold shadow-sm shadow-amber-600/20'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <PenTool className="w-4 h-4" />
+              <span>Provas Discursivas</span>
+              <span
+                className={`ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  activeTab === 'discursivas'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-amber-100 text-amber-900'
+                }`}
+              >
+                2ª Fase
+              </span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('treino')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 activeTab === 'treino'
@@ -482,6 +507,18 @@ export function Navbar({
             >
               <Scale className="w-4 h-4" />
               <span>Treino por Disciplina</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('estudos')}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                activeTab === 'estudos'
+                  ? 'bg-amber-600 text-white font-semibold shadow-sm shadow-amber-600/20'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <Flame className="w-4 h-4" />
+              <span>Dicas Quentes & Plano</span>
             </button>
 
             <button

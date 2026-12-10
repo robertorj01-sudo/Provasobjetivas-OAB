@@ -12,6 +12,9 @@ import { CommunityFeedView } from './components/CommunityFeedView';
 import { PublicProfileView } from './components/PublicProfileView';
 import { EditProfileModal } from './components/EditProfileModal';
 import { CommunityProvider, useCommunity } from './context/CommunityContext';
+import { DiscursiveProvider } from './context/DiscursiveContext';
+import { DiscursiveModuleView } from './components/discursive/DiscursiveModuleView';
+import { HotTipsStudyHubView } from './components/HotTipsStudyHubView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SharedRevisionList } from './types/community';
 import { EXAM_47_FULL_QUESTIONS } from './data/exam47/exam47_full';
@@ -275,14 +278,38 @@ function JurisTantumApp() {
 
   // Practice isolated discipline across the unified bank
   const handleSelectDiscipline = (discipline: DisciplineType) => {
-    const filtered = getAllQuestions().filter((q) => q.discipline === discipline);
+    const filtered = getAllQuestions().filter((q) => {
+      if (discipline === 'Estatuto da Criança e do Adolescente (ECA)') {
+        return (
+          q.discipline === 'Estatuto da Criança e do Adolescente (ECA)' ||
+          q.discipline === 'Estatuto da Criança e do Adolescente'
+        );
+      }
+      return q.discipline === discipline;
+    });
     if (filtered.length > 0) {
       setExamTitle(`Treino Direcionado: ${discipline} (Banco Unificado)`);
       setActiveQuestions(filtered);
       setCurrentIndex(0);
+      setIsFinished(false);
+      setResult(null);
       setMode('study'); // Study mode for isolated discipline training
       setActiveTab('simulado');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  };
+
+  // Start custom topic or 5-critical-disciplines drill from Dicas Quentes Hub
+  const handleStartTopicDrill = (title: string, questions: Question[]) => {
+    if (questions.length === 0) return;
+    setExamTitle(title);
+    setActiveQuestions(questions);
+    setCurrentIndex(0);
+    setIsFinished(false);
+    setResult(null);
+    setMode('study');
+    setActiveTab('simulado');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Navigate directly to any question from Feed, Profile, or Notifications
@@ -504,9 +531,21 @@ function JurisTantumApp() {
           </div>
         )}
 
+        {/* Tab 1b: Provas Discursivas (2ª Fase OAB) */}
+        {activeTab === 'discursivas' && <DiscursiveModuleView />}
+
         {/* Tab 2: Treino por Disciplina */}
         {activeTab === 'treino' && (
           <DisciplinePickerView onSelectDiscipline={handleSelectDiscipline} />
+        )}
+
+        {/* Tab 2b: Dicas Quentes, Estatísticas & Plano 49º Exame */}
+        {activeTab === 'estudos' && (
+          <HotTipsStudyHubView
+            onSelectDiscipline={handleSelectDiscipline}
+            onStartTopicDrill={handleStartTopicDrill}
+            userAnswers={userAnswers}
+          />
         )}
 
         {/* Tab 3: Histórico FGV (2010 a 2024) */}
@@ -617,7 +656,9 @@ export default function App() {
   return (
     <ErrorBoundary>
       <CommunityProvider>
-        <JurisTantumApp />
+        <DiscursiveProvider>
+          <JurisTantumApp />
+        </DiscursiveProvider>
       </CommunityProvider>
     </ErrorBoundary>
   );

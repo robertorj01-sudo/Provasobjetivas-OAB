@@ -41,6 +41,25 @@ service cloud.firestore {
       return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
     }
 
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        || request.auth.token.email == 'RobertoRJ01@gmail.com'
+      );
+    }
+
+    function isValidDiscursiveDiscipline(discipline) {
+      return discipline in [
+        'Direito Administrativo',
+        'Direito Civil',
+        'Direito Constitucional',
+        'Direito Empresarial',
+        'Direito Penal',
+        'Direito do Trabalho',
+        'Direito Tributário'
+      ];
+    }
+
     // =========================================================================
     // 3. ENTITY VALIDATION BLUEPRINTS (Anti-Update-Gap)
     // =========================================================================
@@ -276,6 +295,263 @@ service cloud.firestore {
         && data.visibility is string && data.visibility == 'public'
         && data.content is string && data.content.size() >= 1 && data.content.size() <= 2000
         && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data, userId) {
+      return data.keys().hasAll(['uid', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'grantedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidDiscursiveExam(data, examId) {
+      return data.keys().hasAll([
+          'id', 'edition', 'title', 'discipline', 'year', 'originType', 'banca',
+          'durationMinutes', 'maxScore', 'passingScore', 'published',
+          'hasOfficialMirror', 'allowMirrorBeforeCompletion', 'description',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'edition', 'title', 'discipline', 'year', 'originType', 'banca',
+          'durationMinutes', 'maxScore', 'passingScore', 'published',
+          'hasOfficialMirror', 'allowMirrorBeforeCompletion', 'description',
+          'officialDocumentName', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == examId && isValidId(data.id)
+        && data.edition is int && data.edition >= 1 && data.edition <= 999
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isValidDiscursiveDiscipline(data.discipline)
+        && data.year is int && data.year >= 2000 && data.year <= 2100
+        && data.originType in ['fgv_oficial', 'simulado_inedito']
+        && data.banca is string && data.banca.size() >= 1 && data.banca.size() <= 80
+        && data.durationMinutes is int && data.durationMinutes >= 10 && data.durationMinutes <= 600
+        && data.maxScore is number && data.maxScore > 0 && data.maxScore <= 100
+        && data.passingScore is number && data.passingScore >= 0 && data.passingScore <= data.maxScore
+        && data.published is bool
+        && data.hasOfficialMirror is bool
+        && data.allowMirrorBeforeCompletion is bool
+        && data.description is string && data.description.size() <= 2000
+        && isOptionalString(data, 'officialDocumentName', 240)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProfessionalPiece(data, pieceId) {
+      return data.keys().hasAll([
+          'id', 'examId', 'discipline', 'title', 'statement', 'expectedPieceName',
+          'acceptablePieceNames', 'maxScore', 'recommendedMaxLines', 'guidelines', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'examId', 'discipline', 'title', 'statement', 'expectedPieceName',
+          'acceptablePieceNames', 'maxScore', 'recommendedMaxLines', 'guidelines', 'updatedAt'
+        ])
+        && data.id is string && data.id == pieceId && isValidId(data.id)
+        && data.examId is string && isValidId(data.examId)
+        && isValidDiscursiveDiscipline(data.discipline)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.statement is string && data.statement.size() >= 1 && data.statement.size() <= 25000
+        && data.expectedPieceName is string && data.expectedPieceName.size() >= 1 && data.expectedPieceName.size() <= 200
+        && data.acceptablePieceNames is list && data.acceptablePieceNames.size() <= 20
+        && data.maxScore is number && data.maxScore > 0 && data.maxScore <= 10
+        && data.recommendedMaxLines is int && data.recommendedMaxLines >= 10 && data.recommendedMaxLines <= 400
+        && data.guidelines is list && data.guidelines.size() <= 30
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDiscursiveQuestion(data, questionId) {
+      return data.keys().hasAll([
+          'id', 'examId', 'discipline', 'questionNumber', 'topic', 'statement',
+          'maxScore', 'recommendedMaxLines', 'legalBasisSummary', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'examId', 'discipline', 'questionNumber', 'topic', 'statement',
+          'maxScore', 'recommendedMaxLines', 'legalBasisSummary', 'updatedAt'
+        ])
+        && data.id is string && data.id == questionId && isValidId(data.id)
+        && data.examId is string && isValidId(data.examId)
+        && isValidDiscursiveDiscipline(data.discipline)
+        && data.questionNumber is int && data.questionNumber >= 1 && data.questionNumber <= 5
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 200
+        && data.statement is string && data.statement.size() >= 1 && data.statement.size() <= 15000
+        && data.maxScore is number && data.maxScore > 0 && data.maxScore <= 10
+        && data.recommendedMaxLines is int && data.recommendedMaxLines >= 5 && data.recommendedMaxLines <= 150
+        && data.legalBasisSummary is string && data.legalBasisSummary.size() <= 2000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOfficialAnswerKey(data, keyId) {
+      return data.keys().hasAll([
+          'id', 'examId', 'targetType', 'targetId', 'isOfficialFgv',
+          'modelAnswer', 'legalFoundations', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'examId', 'targetType', 'targetId', 'isOfficialFgv',
+          'expectedPiece', 'modelAnswer', 'legalFoundations',
+          'preliminaryNotes', 'officialDocumentRef', 'updatedAt'
+        ])
+        && data.id is string && data.id == keyId && isValidId(data.id)
+        && data.examId is string && isValidId(data.examId)
+        && data.targetType in ['piece', 'question']
+        && data.targetId is string && isValidId(data.targetId)
+        && data.isOfficialFgv is bool
+        && isOptionalString(data, 'expectedPiece', 200)
+        && data.modelAnswer is string && data.modelAnswer.size() >= 1 && data.modelAnswer.size() <= 30000
+        && data.legalFoundations is list && data.legalFoundations.size() <= 40
+        && isOptionalString(data, 'preliminaryNotes', 4000)
+        && isOptionalString(data, 'officialDocumentRef', 240)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCorrectionCriterion(data, criterionId) {
+      return data.keys().hasAll([
+          'id', 'examId', 'targetType', 'targetId', 'orderIndex',
+          'itemCode', 'description', 'legalBasis', 'maxPoints', 'scoreSteps'
+        ])
+        && data.keys().hasOnly([
+          'id', 'examId', 'targetType', 'targetId', 'orderIndex',
+          'itemCode', 'description', 'legalBasis', 'maxPoints', 'scoreSteps'
+        ])
+        && data.id is string && data.id == criterionId && isValidId(data.id)
+        && data.examId is string && isValidId(data.examId)
+        && data.targetType in ['piece', 'question']
+        && data.targetId is string && isValidId(data.targetId)
+        && data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 200
+        && data.itemCode is string && data.itemCode.size() >= 1 && data.itemCode.size() <= 40
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 1000
+        && data.legalBasis is string && data.legalBasis.size() <= 400
+        && data.maxPoints is number && data.maxPoints > 0 && data.maxPoints <= 10
+        && data.scoreSteps is list && data.scoreSteps.size() >= 1 && data.scoreSteps.size() <= 20;
+    }
+
+    function isValidStudentDiscursiveAttempt(data, attemptId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'examId', 'examTitle', 'discipline', 'practiceMode',
+          'selectedQuestionNumbers', 'includePiece', 'status',
+          'configuredDurationSeconds', 'timeRemainingSeconds', 'timeSpentSeconds',
+          'identifiedPieceName', 'startedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'examId', 'examTitle', 'discipline', 'practiceMode',
+          'selectedQuestionNumbers', 'includePiece', 'status',
+          'configuredDurationSeconds', 'timeRemainingSeconds', 'timeSpentSeconds',
+          'identifiedPieceName', 'totalScore', 'pieceScore', 'questionsScore',
+          'isApproved', 'correctionId', 'startedAt', 'updatedAt', 'submittedAt'
+        ])
+        && data.id is string && data.id == attemptId && isValidId(data.id)
+        && data.userId is string && isValidId(data.userId)
+        && data.examId is string && isValidId(data.examId)
+        && data.examTitle is string && data.examTitle.size() >= 1 && data.examTitle.size() <= 200
+        && isValidDiscursiveDiscipline(data.discipline)
+        && data.practiceMode in ['full_exam', 'piece_only', 'questions_only', 'custom_simulado']
+        && data.selectedQuestionNumbers is list && data.selectedQuestionNumbers.size() <= 5
+        && data.includePiece is bool
+        && data.status in ['in_progress', 'submitted', 'corrected']
+        && data.configuredDurationSeconds is int && data.configuredDurationSeconds >= 60 && data.configuredDurationSeconds <= 36000
+        && data.timeRemainingSeconds is int && data.timeRemainingSeconds >= 0 && data.timeRemainingSeconds <= data.configuredDurationSeconds
+        && data.timeSpentSeconds is int && data.timeSpentSeconds >= 0 && data.timeSpentSeconds <= 86400
+        && data.identifiedPieceName is string && data.identifiedPieceName.size() <= 200
+        && (!('totalScore' in data) || (data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 10))
+        && (!('pieceScore' in data) || (data.pieceScore is number && data.pieceScore >= 0 && data.pieceScore <= 10))
+        && (!('questionsScore' in data) || (data.questionsScore is number && data.questionsScore >= 0 && data.questionsScore <= 10))
+        && (!('isApproved' in data) || data.isApproved is bool)
+        && isOptionalString(data, 'correctionId', 128)
+        && data.startedAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('submittedAt' in data) || data.submittedAt is timestamp);
+    }
+
+    function isValidStudentDiscursiveAnswer(data, answerId) {
+      return data.keys().hasAll([
+          'id', 'attemptId', 'userId', 'examId', 'targetType', 'targetId',
+          'content', 'characterCount', 'lineCount', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'attemptId', 'userId', 'examId', 'targetType', 'targetId',
+          'questionNumber', 'identifiedPieceName', 'content',
+          'characterCount', 'lineCount', 'updatedAt'
+        ])
+        && data.id is string && data.id == answerId && isValidId(data.id)
+        && data.attemptId is string && isValidId(data.attemptId)
+        && data.userId is string && isValidId(data.userId)
+        && data.examId is string && isValidId(data.examId)
+        && data.targetType in ['piece', 'question']
+        && data.targetId is string && isValidId(data.targetId)
+        && (!('questionNumber' in data) || (data.questionNumber is int && data.questionNumber >= 1 && data.questionNumber <= 5))
+        && isOptionalString(data, 'identifiedPieceName', 200)
+        && data.content is string && data.content.size() <= 40000
+        && data.characterCount is int && data.characterCount >= 0 && data.characterCount <= 40000
+        && data.lineCount is int && data.lineCount >= 0 && data.lineCount <= 2000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAiCorrection(data, correctionId) {
+      return data.keys().hasAll([
+          'id', 'attemptId', 'userId', 'examId', 'discipline', 'criteriaSource',
+          'disclaimer', 'totalMaxScore', 'totalAwardedScore',
+          'pieceAwardedScore', 'questionsAwardedScore', 'isApproved',
+          'overallSummary', 'evaluations', 'modelUsed', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'attemptId', 'userId', 'examId', 'discipline', 'criteriaSource',
+          'disclaimer', 'totalMaxScore', 'totalAwardedScore',
+          'pieceAwardedScore', 'questionsAwardedScore', 'isApproved',
+          'overallSummary', 'evaluations', 'modelUsed', 'createdAt'
+        ])
+        && data.id is string && data.id == correctionId && isValidId(data.id)
+        && data.attemptId is string && isValidId(data.attemptId)
+        && data.userId is string && isValidId(data.userId)
+        && data.examId is string && isValidId(data.examId)
+        && isValidDiscursiveDiscipline(data.discipline)
+        && data.criteriaSource in ['official_fgv_mirror', 'pedagogical_rubric_estimate']
+        && data.disclaimer is string && data.disclaimer.size() >= 1 && data.disclaimer.size() <= 1000
+        && data.totalMaxScore is number && data.totalMaxScore > 0 && data.totalMaxScore <= 10
+        && data.totalAwardedScore is number && data.totalAwardedScore >= 0 && data.totalAwardedScore <= data.totalMaxScore
+        && data.pieceAwardedScore is number && data.pieceAwardedScore >= 0 && data.pieceAwardedScore <= 10
+        && data.questionsAwardedScore is number && data.questionsAwardedScore >= 0 && data.questionsAwardedScore <= 10
+        && data.isApproved is bool
+        && data.overallSummary is string && data.overallSummary.size() >= 1 && data.overallSummary.size() <= 6000
+        && data.evaluations is list && data.evaluations.size() >= 1 && data.evaluations.size() <= 10
+        && data.modelUsed is string && data.modelUsed.size() >= 1 && data.modelUsed.size() <= 80
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDiscursiveRevisionNote(data, noteId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'examId', 'examTitle', 'discipline', 'targetType', 'targetId',
+          'targetLabel', 'errorCategory', 'studentExcerpt', 'legalFoundations',
+          'aiFeedbackSummary', 'modelAnswer', 'personalNotes', 'reviewed',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'examId', 'examTitle', 'discipline', 'targetType', 'targetId',
+          'targetLabel', 'errorCategory', 'studentExcerpt', 'legalFoundations',
+          'aiFeedbackSummary', 'modelAnswer', 'personalNotes', 'reviewed',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == noteId && isValidId(data.id)
+        && data.userId is string && isValidId(data.userId)
+        && data.examId is string && isValidId(data.examId)
+        && data.examTitle is string && data.examTitle.size() >= 1 && data.examTitle.size() <= 200
+        && isValidDiscursiveDiscipline(data.discipline)
+        && data.targetType in ['piece', 'question']
+        && data.targetId is string && isValidId(data.targetId)
+        && data.targetLabel is string && data.targetLabel.size() >= 1 && data.targetLabel.size() <= 160
+        && data.errorCategory in [
+          'peca_inadequada',
+          'falta_base_legal',
+          'argumentacao_incompleta',
+          'erro_pedidos',
+          'estrutura_formal',
+          'atencao_geral'
+        ]
+        && data.studentExcerpt is string && data.studentExcerpt.size() <= 8000
+        && data.legalFoundations is list && data.legalFoundations.size() <= 40
+        && data.aiFeedbackSummary is string && data.aiFeedbackSummary.size() <= 6000
+        && data.modelAnswer is string && data.modelAnswer.size() <= 15000
+        && data.personalNotes is string && data.personalNotes.size() <= 4000
+        && data.reviewed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     // =========================================================================
@@ -634,6 +910,186 @@ service cloud.firestore {
         allow delete: if isVerifiedUser() && isValidId(commentId) && isValidId(replyId)
           && existing().authorId == request.auth.uid;
       }
+    }
+
+    // =========================================================================
+    // 9. 2ª FASE OAB — DISCURSIVE EXAMS, ATTEMPTS, AI CORRECTIONS & ADMIN
+    // =========================================================================
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(userId)
+        && (request.method == 'delete' || (isValidAdminUser(incoming(), userId) && incoming().grantedAt == request.time));
+    }
+
+    match /discursive_exams/{examId} {
+      allow get: if isValidId(examId) && (isAdmin() || (isVerifiedUser() && existing().published == true));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.published == true);
+      allow create: if isAdmin() && isValidId(examId)
+        && isValidDiscursiveExam(incoming(), examId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(examId)
+        && isValidDiscursiveExam(incoming(), examId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(examId);
+    }
+
+    match /professional_pieces/{pieceId} {
+      allow get: if isVerifiedUser() && isValidId(pieceId);
+      allow list: if isVerifiedUser();
+      allow create: if isAdmin() && isValidId(pieceId)
+        && isValidProfessionalPiece(incoming(), pieceId)
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(pieceId)
+        && isValidProfessionalPiece(incoming(), pieceId)
+        && incoming().id == existing().id
+        && incoming().examId == existing().examId
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(pieceId);
+    }
+
+    match /discursive_questions/{questionId} {
+      allow get: if isVerifiedUser() && isValidId(questionId);
+      allow list: if isVerifiedUser();
+      allow create: if isAdmin() && isValidId(questionId)
+        && isValidDiscursiveQuestion(incoming(), questionId)
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(questionId)
+        && isValidDiscursiveQuestion(incoming(), questionId)
+        && incoming().id == existing().id
+        && incoming().examId == existing().examId
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(questionId);
+    }
+
+    match /official_answer_keys/{keyId} {
+      allow get: if isVerifiedUser() && isValidId(keyId);
+      allow list: if isVerifiedUser();
+      allow create: if isAdmin() && isValidId(keyId)
+        && isValidOfficialAnswerKey(incoming(), keyId)
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(keyId)
+        && isValidOfficialAnswerKey(incoming(), keyId)
+        && incoming().id == existing().id
+        && incoming().examId == existing().examId
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(keyId);
+    }
+
+    match /correction_criteria/{criterionId} {
+      allow get: if isVerifiedUser() && isValidId(criterionId);
+      allow list: if isVerifiedUser();
+      allow create: if isAdmin() && isValidId(criterionId)
+        && isValidCorrectionCriterion(incoming(), criterionId);
+      allow update: if isAdmin() && isValidId(criterionId)
+        && isValidCorrectionCriterion(incoming(), criterionId)
+        && incoming().id == existing().id
+        && incoming().examId == existing().examId;
+      allow delete: if isAdmin() && isValidId(criterionId);
+    }
+
+    match /student_discursive_attempts/{attemptId} {
+      allow get: if isVerifiedUser() && isValidId(attemptId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(attemptId)
+        && isValidStudentDiscursiveAttempt(incoming(), attemptId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'in_progress'
+        && incoming().startedAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(attemptId)
+        && isValidStudentDiscursiveAttempt(incoming(), attemptId)
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().id == existing().id
+        && incoming().examId == existing().examId
+        && incoming().discipline == existing().discipline
+        && incoming().practiceMode == existing().practiceMode
+        && incoming().includePiece == existing().includePiece
+        && incoming().configuredDurationSeconds == existing().configuredDurationSeconds
+        && incoming().startedAt == existing().startedAt
+        && incoming().updatedAt == request.time
+        && (
+          // While attempt is in progress: autosave timer/piece name or submit
+          (
+            existing().status == 'in_progress'
+            && incoming().status in ['in_progress', 'submitted', 'corrected']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'timeRemainingSeconds', 'timeSpentSeconds', 'identifiedPieceName',
+              'totalScore', 'pieceScore', 'questionsScore', 'isApproved', 'correctionId',
+              'submittedAt', 'updatedAt'
+            ])
+          )
+          ||
+          // After submission, allow attaching correctionId and scores once
+          (
+            existing().status == 'submitted'
+            && incoming().status == 'corrected'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'totalScore', 'pieceScore', 'questionsScore', 'isApproved', 'correctionId', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(attemptId) && existing().userId == request.auth.uid;
+    }
+
+    match /student_discursive_answers/{answerId} {
+      allow get: if isVerifiedUser() && isValidId(answerId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(answerId)
+        && isValidStudentDiscursiveAnswer(incoming(), answerId)
+        && incoming().userId == request.auth.uid
+        && incoming().updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/student_discursive_attempts/$(incoming().attemptId)).data.userId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/student_discursive_attempts/$(incoming().attemptId)).data.status == 'in_progress';
+      allow update: if isVerifiedUser() && isValidId(answerId)
+        && isValidStudentDiscursiveAnswer(incoming(), answerId)
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().id == existing().id
+        && incoming().attemptId == existing().attemptId
+        && incoming().examId == existing().examId
+        && incoming().targetId == existing().targetId
+        && incoming().updatedAt == request.time
+        && get(/databases/$(database)/documents/student_discursive_attempts/$(existing().attemptId)).data.status == 'in_progress';
+      allow delete: if isVerifiedUser() && isValidId(answerId) && existing().userId == request.auth.uid;
+    }
+
+    match /ai_corrections/{correctionId} {
+      allow get: if isVerifiedUser() && isValidId(correctionId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(correctionId)
+        && isValidAiCorrection(incoming(), correctionId)
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && getAfter(/databases/$(database)/documents/student_discursive_attempts/$(incoming().attemptId)).data.userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(correctionId) && existing().userId == request.auth.uid;
+    }
+
+    match /discursive_revision_notes/{noteId} {
+      allow get: if isVerifiedUser() && isValidId(noteId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(noteId)
+        && isValidDiscursiveRevisionNote(incoming(), noteId)
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(noteId)
+        && isValidDiscursiveRevisionNote(incoming(), noteId)
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().id == existing().id
+        && incoming().examId == existing().examId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'errorCategory', 'personalNotes', 'reviewed', 'aiFeedbackSummary', 'studentExcerpt', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(noteId) && existing().userId == request.auth.uid;
     }
   }
 }
